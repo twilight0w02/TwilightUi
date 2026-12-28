@@ -393,6 +393,39 @@ ZIndex = 51,
 addCorner(restoreDot, 4)
 self._restorePill = restorePill
 self._restoreDot = restoreDot
+-- Circular floating toggle button (kept visible while the main window is hidden).
+restorePill.Visible = false
+local floatingButton = make("ImageButton", {
+    Name = "LogoToggleButton",
+    Size = UDim2.fromOffset(52, 52),
+    Position = UDim2.new(0, 14, 0.54, 0),
+    BackgroundColor3 = Color3.fromRGB(24, 24, 32),
+    BackgroundTransparency = 0.04,
+    Image = tostring(opts.ToggleImage or "rbxassetid://110415010573601"),
+    ScaleType = Enum.ScaleType.Fit,
+    AutoButtonColor = false,
+    Active = true,
+    Visible = true,
+    ZIndex = 999999,
+}, gui)
+addCorner(floatingButton, 26)
+local floatingStroke = addStroke(floatingButton, Color3.fromRGB(168, 85, 247), 0, 2)
+self._floatingButton = floatingButton
+self._floatingStroke = floatingStroke
+makeDraggable(floatingButton, floatingButton, self._conns)
+table.insert(self._conns, floatingButton.MouseEnter:Connect(function()
+    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(38, 29, 53)})
+    tween(floatingStroke, 0.12, {Thickness = 2.6, Transparency = 0})
+end))
+table.insert(self._conns, floatingButton.MouseLeave:Connect(function()
+    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(24, 24, 32)})
+    tween(floatingStroke, 0.12, {Thickness = 2, Transparency = 0})
+end))
+table.insert(self._conns, floatingButton.Activated:Connect(function()
+    if not self._destroyed then
+        self:SetVisible(self._uiHidden)
+    end
+end))
 local header = make("Frame", {
 Size = UDim2.new(1, 0, 0, HEADER_H),
 BackgroundTransparency = 1,
@@ -588,9 +621,6 @@ end))
 table.insert(self._conns, closeBtn.Activated:Connect(function()
 self:Destroy()
 end))
-table.insert(self._conns, restorePill.Activated:Connect(function()
-self:SetVisible(true)
-end))
 table.insert(self._conns, UserInputService.InputBegan:Connect(function(inp, gpe)
 if not gpe and inp.KeyCode == self._keybind then
 self:SetVisible(self._uiHidden)
@@ -618,6 +648,7 @@ self._main.BackgroundTransparency = TwilightHubUI.OpacityValues[self._opacityIdx
 local acc = self._getAccent()
 self._restoreDot.BackgroundColor3 = acc
 self._activePill.BackgroundColor3 = acc
+if self._floatingStroke then self._floatingStroke.Color = Color3.fromRGB(168, 85, 247) end
 for _, fn in ipairs(self._themeCallbacks) do
 pcall(fn, acc)
 end
@@ -644,7 +675,8 @@ end
 function TwilightHubUI:SetVisible(vis)
 self._uiHidden = not vis
 self._winWrap.Visible = vis
-self._restorePill.Visible = not vis
+self._restorePill.Visible = false
+if self._floatingButton then self._floatingButton.Visible = true end
 end
 function TwilightHubUI:Center()
 local sz = self._isExpanded and self._sizes.large or self._sizes.win
@@ -1020,13 +1052,13 @@ local function makeCard(height)
 local card = make("Frame", {
 Size = UDim2.new(1, 0, 0, height or 42),
 BackgroundColor3 = T.CardBg,
-BackgroundTransparency = 0.92,
+BackgroundTransparency = 0.88,
 BorderSizePixel = 0,
 LayoutOrder = nextOrder(),
 ZIndex = 4,
 }, page)
-addCorner(card, 7)
-addStroke(card, Color3.fromRGB(255, 255, 255), 0.88, 1)
+addCorner(card, 10)
+addStroke(card, Color3.fromRGB(168, 125, 235), 0.84, 1)
 return card
 end
 function tab:AddSection(title)
@@ -1130,8 +1162,8 @@ Position = on and UDim2.new(1, -16, 0.5, -6) or UDim2.new(0, 4, 0.5, -6),
 BackgroundColor3 = on and Color3.new(1, 1, 1) or Color3.fromRGB(190, 196, 206),
 })
 end
-table.insert(win._conns, click.MouseEnter:Connect(function() tween(card, 0.12, { BackgroundTransparency = 0.88 }) end))
-table.insert(win._conns, click.MouseLeave:Connect(function() tween(card, 0.12, { BackgroundTransparency = 0.92 }) end))
+table.insert(win._conns, click.MouseEnter:Connect(function() tween(card, 0.12, { BackgroundTransparency = 0.84 }) end))
+table.insert(win._conns, click.MouseLeave:Connect(function() tween(card, 0.12, { BackgroundTransparency = 0.88 }) end))
 table.insert(win._conns, click.Activated:Connect(function()
 local cur = (o.Get or flag) and getVal() or state
 setVal(not cur, false)
