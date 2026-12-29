@@ -7,17 +7,17 @@ local HttpService = game:GetService("HttpService")
 local okVU, VirtualUser = pcall(function() return game:GetService("VirtualUser") end)
 if not okVU then VirtualUser = nil end
 TwilightHubUI.Tokens = {
-BgBase      = Color3.fromRGB(22, 19, 31),
-BgGradTop   = Color3.fromRGB(39, 31, 56),
-BgGradBot   = Color3.fromRGB(16, 14, 24),
-SidebarBg   = Color3.fromRGB(12, 10, 19),
-DarkControl = Color3.fromRGB(20, 16, 29),
-InputBg     = Color3.fromRGB(17, 14, 25),
+BgBase      = Color3.fromRGB(20, 20, 25),
+BgGradTop   = Color3.fromRGB(27, 26, 34),
+BgGradBot   = Color3.fromRGB(19, 19, 24),
+SidebarBg   = Color3.fromRGB(15, 15, 20),
+DarkControl = Color3.fromRGB(29, 29, 36),
+InputBg     = Color3.fromRGB(25, 25, 31),
 CardBg      = Color3.fromRGB(255, 255, 255),
-Text        = Color3.fromRGB(244, 239, 255),
-TextStrong  = Color3.fromRGB(250, 247, 255),
-Sub         = Color3.fromRGB(183, 173, 204),
-Muted       = Color3.fromRGB(137, 126, 158),
+Text        = Color3.fromRGB(232, 231, 238),
+TextStrong  = Color3.fromRGB(245, 244, 248),
+Sub         = Color3.fromRGB(166, 164, 177),
+Muted       = Color3.fromRGB(119, 118, 130),
 Success     = Color3.fromRGB(36, 198, 128),
 Warning     = Color3.fromRGB(245, 168, 42),
 Danger      = Color3.fromRGB(196, 52, 62),
@@ -27,7 +27,7 @@ TwilightHubUI.OpacityPresets = { "Glass (18%)", "Balanced (14%)", "Solid (4%)" }
 TwilightHubUI.OpacityValues  = { 0.18, 0.14, 0.04 }
 TwilightHubUI.AccentPresets  = { "Twilight Violet", "Ice Blue", "Magenta", "Emerald", "Rose" }
 TwilightHubUI.AccentColors   = {
-Color3.fromRGB(164, 112, 255),
+Color3.fromRGB(151, 112, 210),
 Color3.fromRGB(82, 190, 255),
 Color3.fromRGB(226, 96, 214),
 Color3.fromRGB(58, 205, 153),
@@ -319,7 +319,7 @@ self._getAccent = getAccent
 self._notify = attachNotifier(gui, self._conns, getAccent)
 local baseSz = opts.Size or Vector2.new(600, 410)
 local largeSz = opts.LargeSize or Vector2.new(700, 470)
-local HEADER_H = 40
+local HEADER_H = 44
 local SIDEBAR_W = tonumber(opts.SidebarWidth) or 168
 local cam = workspace.CurrentCamera
 local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
@@ -341,7 +341,7 @@ Position = UDim2.fromOffset(-17, -15),
 BackgroundTransparency = 1,
 Image = "rbxassetid://6014261993",
 ImageColor3 = Color3.fromRGB(0, 0, 0),
-ImageTransparency = 0.45,
+ImageTransparency = 0.58,
 ScaleType = Enum.ScaleType.Slice,
 SliceCenter = Rect.new(49, 49, 450, 450),
 ZIndex = 0,
@@ -355,8 +355,8 @@ ClipsDescendants = true,
 Active = true,
 ZIndex = 1,
 }, winWrap)
-addCorner(main, 14)
-addStroke(main, Color3.fromRGB(255, 255, 255), 0.80, 1)
+addCorner(main, 10)
+addStroke(main, Color3.fromRGB(115, 108, 130), 0.72, 1)
 make("UIGradient", {
 Rotation = 90,
 Color = ColorSequence.new({
@@ -397,10 +397,10 @@ self._restoreDot = restoreDot
 restorePill.Visible = false
 local floatingButton = make("ImageButton", {
     Name = "LogoToggleButton",
-    Size = UDim2.fromOffset(52, 52),
-    Position = UDim2.new(0, 14, 0.54, 0),
-    BackgroundColor3 = Color3.fromRGB(24, 24, 32),
-    BackgroundTransparency = 0.04,
+    Size = UDim2.fromOffset(46, 46),
+    Position = UDim2.new(0, 16, 0.54, 0),
+    BackgroundColor3 = Color3.fromRGB(25, 24, 31),
+    BackgroundTransparency = 0,
     Image = tostring(opts.ToggleImage or "rbxassetid://110415010573601"),
     ScaleType = Enum.ScaleType.Fit,
     AutoButtonColor = false,
@@ -408,18 +408,18 @@ local floatingButton = make("ImageButton", {
     Visible = true,
     ZIndex = 999999,
 }, gui)
-addCorner(floatingButton, 26)
-local floatingStroke = addStroke(floatingButton, Color3.fromRGB(168, 85, 247), 0, 2)
+addCorner(floatingButton, 23)
+local floatingStroke = addStroke(floatingButton, Color3.fromRGB(151, 112, 210), 0.08, 1.5)
 self._floatingButton = floatingButton
 self._floatingStroke = floatingStroke
 makeDraggable(floatingButton, floatingButton, self._conns)
 table.insert(self._conns, floatingButton.MouseEnter:Connect(function()
-    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(38, 29, 53)})
-    tween(floatingStroke, 0.12, {Thickness = 2.6, Transparency = 0})
+    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(39, 34, 48)})
+    tween(floatingStroke, 0.12, {Thickness = 2, Transparency = 0})
 end))
 table.insert(self._conns, floatingButton.MouseLeave:Connect(function()
-    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(24, 24, 32)})
-    tween(floatingStroke, 0.12, {Thickness = 2, Transparency = 0})
+    tween(floatingButton, 0.12, {BackgroundColor3 = Color3.fromRGB(25, 24, 31)})
+    tween(floatingStroke, 0.12, {Thickness = 1.5, Transparency = 0.08})
 end))
 table.insert(self._conns, floatingButton.Activated:Connect(function()
     if not self._destroyed then
@@ -648,7 +648,7 @@ self._main.BackgroundTransparency = TwilightHubUI.OpacityValues[self._opacityIdx
 local acc = self._getAccent()
 self._restoreDot.BackgroundColor3 = acc
 self._activePill.BackgroundColor3 = acc
-if self._floatingStroke then self._floatingStroke.Color = Color3.fromRGB(168, 85, 247) end
+if self._floatingStroke then self._floatingStroke.Color = Color3.fromRGB(151, 112, 210) end
 for _, fn in ipairs(self._themeCallbacks) do
 pcall(fn, acc)
 end
@@ -984,7 +984,7 @@ local label = tostring(opts.Label or id)
 local order = #self._tabOrder + 1
 table.insert(self._tabOrder, id)
 local tb = make("TextButton", {
-Size = UDim2.new(1, 0, 0, 34),
+Size = UDim2.new(1, 0, 0, 36),
 BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 BackgroundTransparency = 1,
 Text = label,
@@ -997,7 +997,7 @@ AutoButtonColor = false,
 LayoutOrder = order,
 ZIndex = 5,
 }, self._sidebarList)
-addCorner(tb, 6)
+addCorner(tb, 5)
 make("UIPadding", { PaddingLeft = UDim.new(0, 14) }, tb)
 self._tabButtons[id] = tb
 table.insert(self._conns, tb.MouseEnter:Connect(function()
@@ -1022,12 +1022,12 @@ Visible = false,
 ZIndex = 3,
 }, self._contentHost)
 make("UIPadding", {
-PaddingLeft = UDim.new(0, 20),
-PaddingRight = UDim.new(0, 20),
-PaddingTop = UDim.new(0, 16),
-PaddingBottom = UDim.new(0, 20),
+PaddingLeft = UDim.new(0, 22),
+PaddingRight = UDim.new(0, 22),
+PaddingTop = UDim.new(0, 18),
+PaddingBottom = UDim.new(0, 22),
 }, page)
-make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, page)
+make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, page)
 make("TextLabel", {
 Size = UDim2.new(1, 0, 0, 28),
 BackgroundTransparency = 1,
@@ -1052,13 +1052,13 @@ local function makeCard(height)
 local card = make("Frame", {
 Size = UDim2.new(1, 0, 0, height or 42),
 BackgroundColor3 = T.CardBg,
-BackgroundTransparency = 0.88,
+BackgroundTransparency = 0.91,
 BorderSizePixel = 0,
 LayoutOrder = nextOrder(),
 ZIndex = 4,
 }, page)
-addCorner(card, 10)
-addStroke(card, Color3.fromRGB(168, 125, 235), 0.84, 1)
+addCorner(card, 7)
+addStroke(card, Color3.fromRGB(105, 101, 116), 0.88, 1)
 return card
 end
 function tab:AddSection(title)
