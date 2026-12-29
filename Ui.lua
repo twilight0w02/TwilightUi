@@ -7,12 +7,12 @@ local HttpService = game:GetService("HttpService")
 local okVU, VirtualUser = pcall(function() return game:GetService("VirtualUser") end)
 if not okVU then VirtualUser = nil end
 TwilightHubUI.Tokens = {
-BgBase      = Color3.fromRGB(20, 20, 25),
-BgGradTop   = Color3.fromRGB(27, 26, 34),
-BgGradBot   = Color3.fromRGB(19, 19, 24),
-SidebarBg   = Color3.fromRGB(15, 15, 20),
-DarkControl = Color3.fromRGB(29, 29, 36),
-InputBg     = Color3.fromRGB(25, 25, 31),
+BgBase      = Color3.fromRGB(22, 22, 26),
+BgGradTop   = Color3.fromRGB(30, 29, 34),
+BgGradBot   = Color3.fromRGB(21, 21, 25),
+SidebarBg   = Color3.fromRGB(18, 18, 22),
+DarkControl = Color3.fromRGB(34, 34, 40),
+InputBg     = Color3.fromRGB(28, 28, 33),
 CardBg      = Color3.fromRGB(255, 255, 255),
 Text        = Color3.fromRGB(232, 231, 238),
 TextStrong  = Color3.fromRGB(245, 244, 248),
@@ -25,13 +25,13 @@ Info        = Color3.fromRGB(82, 190, 255),
 }
 TwilightHubUI.OpacityPresets = { "Glass (18%)", "Balanced (14%)", "Solid (4%)" }
 TwilightHubUI.OpacityValues  = { 0.18, 0.14, 0.04 }
-TwilightHubUI.AccentPresets  = { "Twilight Violet", "Ice Blue", "Magenta", "Emerald", "Rose" }
+TwilightHubUI.AccentPresets  = { "Soft Violet", "Slate Blue", "Sage", "Warm Sand", "Muted Rose" }
 TwilightHubUI.AccentColors   = {
-Color3.fromRGB(151, 112, 210),
-Color3.fromRGB(82, 190, 255),
-Color3.fromRGB(226, 96, 214),
-Color3.fromRGB(58, 205, 153),
-Color3.fromRGB(255, 105, 145),
+Color3.fromRGB(153, 135, 184),
+Color3.fromRGB(119, 151, 177),
+Color3.fromRGB(130, 157, 137),
+Color3.fromRGB(181, 151, 112),
+Color3.fromRGB(176, 126, 139),
 }
 TwilightHubUI.DiscordURL     = "https://discord.gg/ZkBfTx6z9"
 local function getGuiParent()
@@ -622,6 +622,20 @@ table.insert(self._conns, closeBtn.Activated:Connect(function()
 self:Destroy()
 end))
 table.insert(self._conns, UserInputService.InputBegan:Connect(function(inp, gpe)
+if self._listeningKeybind then
+if inp.UserInputType ~= Enum.UserInputType.Keyboard then return end
+if inp.KeyCode == Enum.KeyCode.Escape then
+self._listeningKeybind = false
+if self._keybindButton then self._keybindButton.SetText(self._keybind.Name) end
+self:Notify({ Title = "Keybind", Content = "Key change cancelled", Type = "info" })
+return
+end
+if inp.KeyCode ~= Enum.KeyCode.Unknown then
+self._listeningKeybind = false
+self:SetKeybind(inp.KeyCode)
+end
+return
+end
 if not gpe and inp.KeyCode == self._keybind then
 self:SetVisible(self._uiHidden)
 end
@@ -648,10 +662,26 @@ self._main.BackgroundTransparency = TwilightHubUI.OpacityValues[self._opacityIdx
 local acc = self._getAccent()
 self._restoreDot.BackgroundColor3 = acc
 self._activePill.BackgroundColor3 = acc
-if self._floatingStroke then self._floatingStroke.Color = Color3.fromRGB(151, 112, 210) end
+if self._floatingStroke then self._floatingStroke.Color = Color3.fromRGB(91, 86, 101) end
 for _, fn in ipairs(self._themeCallbacks) do
 pcall(fn, acc)
 end
+end
+function TwilightHubUI:SetKeybind(key, silent)
+local resolved = keyCodeFromName(key)
+if not resolved or resolved == Enum.KeyCode.Unknown then return false end
+self._keybind = resolved
+if self._footerLbl then
+self._footerLbl.Text = "Hide: " .. resolved.Name
+end
+if self._keybindButton and self._keybindButton.SetText then
+self._keybindButton.SetText(resolved.Name)
+end
+-- The autosave watcher detects the updated keybind through the config snapshot.
+if not silent and self.Notify then
+self:Notify({ Title = "UI Keybind", Content = "Toggle key set to " .. resolved.Name, Type = "success" })
+end
+return true
 end
 function TwilightHubUI:SetAccent(idxOrColor)
 if typeof(idxOrColor) == "Color3" then
@@ -710,6 +740,7 @@ return tostring(self._accentIdx)
 .. "|" .. tostring(self._opacityIdx)
 .. "|" .. tostring(self._autoSave)
 .. "|" .. tostring(self._antiAfk)
+.. "|" .. tostring(self._keybind and self._keybind.Name or "RightControl")
 .. "|" .. serializeConfigValue(self.Flags)
 end
 function TwilightHubUI:_updateAutoSaveInfo()
@@ -754,6 +785,7 @@ accentIdx = self._accentIdx,
 opacityIdx = self._opacityIdx,
 autoSave = self._autoSave,
 antiAfk = self._antiAfk,
+keybind = self._keybind and self._keybind.Name or "RightControl",
 },
 flags = self.Flags,
 }
@@ -787,6 +819,7 @@ if tonumber(data._meta.accentIdx) then self._accentIdx = data._meta.accentIdx en
 if tonumber(data._meta.opacityIdx) then self._opacityIdx = data._meta.opacityIdx end
 if type(data._meta.autoSave) == "boolean" then self._autoSave = data._meta.autoSave end
 if type(data._meta.antiAfk) == "boolean" then self:SetAntiAfk(data._meta.antiAfk, true) end
+if type(data._meta.keybind) == "string" then self:SetKeybind(data._meta.keybind, true) end
 self:_applyTheme()
 end
 if type(data.flags) == "table" then
@@ -1746,7 +1779,7 @@ opts = opts or {}
 local tab = self:AddTab({ Id = "Settings", Label = label or "Settings" })
 tab:AddSection("Appearance")
 tab:AddDropdown({
-Title = "Accent Color",
+Title = "Color Theme",
 Items = TwilightHubUI.AccentPresets,
 GetIndex = function() return self._accentIdx end,
 SetIndex = function(i) self:SetAccent(i) end,
@@ -1757,8 +1790,20 @@ Items = TwilightHubUI.OpacityPresets,
 GetIndex = function() return self._opacityIdx end,
 SetIndex = function(i) self:SetOpacity(i) end,
 })
+tab:AddSection("Interface Controls")
+self._keybindButton = tab:AddButton({
+Title = "Toggle UI Key",
+Desc = "Press a key to hide or show the window. Escape cancels.",
+ButtonText = self._keybind.Name,
+Width = 124,
+Callback = function()
+self._listeningKeybind = true
+if self._keybindButton then self._keybindButton.SetText("Press a key...") end
+self:Notify({ Title = "Choose a key", Content = "Press any keyboard key. Escape cancels.", Type = "info" })
+end,
+})
 if opts.AutoSaveUI ~= false then
-tab:AddSection("Auto-Save Settings")
+ tab:AddSection("Auto-Save Settings")
 self._autoSaveInfo = tab:AddInfoCard({
 Height = 72,
 Text = "Auto-Save : Initializing...\nStatus    : Ready\nFile      : " .. tostring(self._configPath) .. "\nSaves     : 0",
